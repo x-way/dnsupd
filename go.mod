@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/bugsnag/bugsnag-go/v2 v2.6.4
 	github.com/miekg/dns v1.1.74
-	golang.org/x/crypto/x509roots/fallback v0.0.0-20261215175312-e3d827ec6894
+	golang.org/x/crypto/x509roots/fallback v0.0.0-20261216131220-24b868333c62
 )
 
 require (
