@@ -7,6 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       packages: write
+      id-token: write
       contents: read
     steps:
       -
@@ -23,12 +24,32 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
       -
+        name: Install OIDC Client from Core Package
+        run: npm install @actions/core@1.6.0 @actions/http-client
+      -
+        name: Get Id Token
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        id: idtoken
+        with:
+          script: |
+            let id_token = await core.getIDToken('zot-on-docker.x-way.org')
+            core.setOutput('id_token', id_token)
+      -
+        name: Login to docker.x-way.org
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: docker.x-way.org
+          username: oauth
+          password: ${{ steps.idtoken.outputs.id_token }}
+        if: ${{ github.ref == 'refs/heads/main' }}
+      -
         name: Build and push dnsupd
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           file: Dockerfile
           tags: |
             ghcr.io/x-way/dnsupd:latest
+            docker.x-way.org/x-way/dnsupd:latest
           push: ${{ github.ref == 'refs/heads/main' }}
           build-args: GIT_COMMIT=${{ github.sha }}
       -
